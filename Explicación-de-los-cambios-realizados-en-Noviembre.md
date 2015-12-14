@@ -15,12 +15,22 @@ Además de la creación de nuevas clases, se necesitó la creación de reglas pa
 * Tratamiento de bloqueo por obstáculo -> regla que pertenece al subordinado y que ejecuta la tarea de _EnviarMensajeAlJefePorBloqueoPorObstaculo_.
 
 ### Algoritmo de resolución de bloqueo de obstáculo
+Cuando el robot se encuentra un obstáculo en la posición siguiente en su ruta, se para y se lanza este algoritmo. Este algoritmo es una vuelta atrás con heurística. El algoritmo funciona píxel por píxel, teniendo en cuenta por lo tanto las 8 posiciones que hay alrededor(8 píxeles/nodos). Elegirá primero el píxel que tenga mejor heurística siendo ésta la distancia a la coordenada objetivo. Esta parte de los nodos está implementado como una cola de prioridad que ordena de menor a mayor(menor más prometedor). 
+El algoritmo se parará en cuanto encuentre la primera solución ya que la complejidad es exponencial y devolverá la solución como una lista de coordenadas. 
 
 ### Mejora en el movimiento de los agentes subordinados
 
-### Mejora del calculo en el coste de salvar a la víctima
+Para la mejora del movimiento hicimos muy pocos cambios. El problema principal era que un robot iba siempre a por todas las víctimas él sólo, de modo que los demás robots estaban ociosos. Esto ocurría porque el robot asignador pedía evaluaciones de la siguiente víctima, y el robot que estaba en movimiento no contestaba hasta que llegaba a la víctima previamente asignada(al estar ya ese robot cerca de las victimas siempre obtenía la mejor evaluación y, por tanto, se hacía cargo de salvar a todas las víctimas). Esto se solucionó con dos cambios:
 
-### Reasignación de una víctima que no fue rescatada
+* Cambiando los valores de timeout para la espera de evaluaciones: redujimos estos valores de modo que si no contestaba en un tiempo reducido(entre 100ms y 1500ms) se asignaría la tarea al robot que mejor evaluación tenía por el momento.
+
+* Robot envía evaluación en movimiento: hicimos modificaciones en el código para que el robot sea capaz de calcular la evaluación de rescatar a otra víctima mientras se está moviendo y teniendo en cuenta lo que tardará en salvar a las víctimas que ya tiene asignadas.
+
+
+
+### Mejora del cálculo en el coste de salvar a la víctima
+
+### Re-asignación de una víctima que no fue rescatada
 Se añadió la funcionalidad de almacenar las víctimas a las que los robots no saben llegar para comprobar una vez han llegado a otra víctima si saben llegar desde esa posición, y si es así, que las añadan sus objetivos y vayan a salvarla. Para permitir esta funcionalidad se añadió la tarea _ComprobarVictimasNoAsignadas_ que se ejecutará cuando el robot llegue a una víctima y comprobará si puede llegar a alguna de las víctimas que no se pudo asignar. Este buffer de víctimas no asignadas se rellena cuando en la tarea _MandarPropuestaAlMejorParaQueRealiceObjetivo_ se comprueba que las evaluaciones de todos los subordinados son de no poder llegar a dicha víctima por lo que actualiza los hechos para que salte la regla que añadirá la víctima al buffer.
 
 ### Panel de control para parar agentes subordinados
