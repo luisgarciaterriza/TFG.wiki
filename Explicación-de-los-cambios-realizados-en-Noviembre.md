@@ -16,6 +16,7 @@ Además de la creación de nuevas clases, se necesitó la creación de reglas pa
 
 ### Algoritmo de resolución de bloqueo de obstáculo
 Cuando el robot se encuentra un obstáculo en la posición siguiente en su ruta, se para y se lanza este algoritmo. Este algoritmo es una vuelta atrás con heurística. El algoritmo funciona píxel por píxel, teniendo en cuenta por lo tanto las 8 posiciones que hay alrededor(8 píxeles/nodos). Elegirá primero el píxel que tenga mejor heurística siendo ésta la distancia a la coordenada objetivo. Esta parte de los nodos está implementado como una cola de prioridad que ordena de menor a mayor(menor más prometedor). 
+
 El algoritmo se parará en cuanto encuentre la primera solución ya que la complejidad es exponencial y devolverá la solución como una lista de coordenadas. 
 
 ### Mejora en el movimiento de los agentes subordinados
@@ -29,6 +30,10 @@ Para la mejora del movimiento hicimos muy pocos cambios. El problema principal e
 
 
 ### Mejora del cálculo en el coste de salvar a la víctima
+
+Al revisar cómo se realizaba el cálculo de la evaluación de rescatar una victima nos dimos cuenta de que no era eficiente ya que no tenía en cuenta las víctimas ya asignadas a ese robot ni tampoco los obstáculos que pudiera haber en el camino, así que decidimos cambiar el método de evaluación por el algoritmo de resolución de bloqueo de obstáculo. El algoritmo calcula cuántos pasos hay que dar para llegar a la víctima y si no encuentra solución es porque no ha encontrado un camino en un número de pasos asumible. Así, si no encuentra solución devolverá **Integer.MAX_VALUE** denotando que no ha encontrado forma de llegar.
+
+Con este avance se cambió la forma de mandar el robot a la víctima: en vez de mandarlo a ciegas hasta que encuentre un obstáculo o la víctima, ahora solo se manda a un robot si es capaz de llegar a la víctima.
 
 ### Re-asignación de una víctima que no fue rescatada
 Se añadió la funcionalidad de almacenar las víctimas a las que los robots no saben llegar para comprobar una vez han llegado a otra víctima si saben llegar desde esa posición, y si es así, que las añadan sus objetivos y vayan a salvarla. Para permitir esta funcionalidad se añadió la tarea _ComprobarVictimasNoAsignadas_ que se ejecutará cuando el robot llegue a una víctima y comprobará si puede llegar a alguna de las víctimas que no se pudo asignar. Este buffer de víctimas no asignadas se rellena cuando en la tarea _MandarPropuestaAlMejorParaQueRealiceObjetivo_ se comprueba que las evaluaciones de todos los subordinados son de no poder llegar a dicha víctima por lo que actualiza los hechos para que salte la regla que añadirá la víctima al buffer.
