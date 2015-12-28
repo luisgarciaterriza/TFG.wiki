@@ -4,6 +4,7 @@ Se encontró un error que surgía cuando el robot salvaba a la víctimas y era q
 ###**Solución**:
 El problema residía en una regla del subordinado que se ejecutaba al final llamada _"Movimiento hacia una nueva victima tras conseguir salvar a la victima mas prioritaria"_ que producía el error, la solución fue simplemente comentar la regla ya que no se llamaba en ningún otro sitio.
 ## Error al exportar el fichero .jar: 
+
 Se encontró un error que ocurre cuando se intenta exportar un archivo .jar previamente creado, el error que ocurre es:
 **Class files on classpath not found or not accessible for: 'TFG/src/icaro/aplicaciones/agentes/agenteAplicacionAgteControladorSimuladorRosaceReactivo/comportamiento/AccionesSemanticasAgenteAplicacionAgteControladorSimuladorRosaceOld.java'**
 ###**Solución**:
